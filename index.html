@@ -1100,6 +1100,33 @@
       margin-top: 4px;
       line-height: 1.55;
     }
+    .info-kv-list {
+      display: flex;
+      flex-direction: column;
+      margin-top: 8px;
+      border-top: 1px solid #EEF2F6;
+    }
+    .info-kv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 2px;
+      border-bottom: 1px solid #EEF2F6;
+      font-size: 13px;
+    }
+    .info-kv-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .info-kv-key {
+      color: var(--ipbm-slate);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .info-kv-val {
+      color: var(--ipbm-charcoal);
+      font-weight: 800;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
 
     /* Bottom Navigation (4 Tabs — Astryx Bold Color-Stepped Bar) */
     .bottom-nav {
@@ -1463,7 +1490,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v1.2.2';
+    const APP_VERSION = 'v1.2.3';
     const STORAGE_KEY_SAVED = 'ipbm2027_saved_sessions_v1';
     const STORAGE_KEY_LANG = 'ipbm2027_lang_v1';
 
@@ -1499,8 +1526,8 @@
         programSub: 'International PancreatoBiliary Meeting 2027 · Hosted by KPBA',
         myTitle: '내 스케줄',
         mySub: '프로그램에서 ★을 누르면 날짜·시간순으로 자동 정리됩니다',
-        venueTitle: '행사 정보 및 교통 안내',
-        venueSub: '그랜드 워커힐 서울 · 2027. 4. 2(금) ~ 4. 3(토)',
+        venueTitle: '행사 정보',
+        venueSub: '그랜드 워커힐 서울 · 2027. 4. 2–3',
         searchPlaceholder: '연자, 병원/국가, 주제 검색 (예: EUS-BD, LAMS, IPMN, 췌장암, Löhr)',
         searchAllDaysHint: '전체 일정(Day 1–2) 검색 결과',
         allTracks: '전체 세션',
@@ -1575,8 +1602,8 @@
         programSub: 'Beyond Innovation, Toward Tomorrow · Hosted by KPBA',
         myTitle: 'My Schedule',
         mySub: 'Tap ★ on any session to build your personal timeline',
-        venueTitle: 'Venue & Information',
-        venueSub: 'Grand Walkerhill Seoul · April 2 (Fri) – 3 (Sat), 2027',
+        venueTitle: 'Information',
+        venueSub: 'Grand Walkerhill Seoul · Apr 2–3, 2027',
         searchPlaceholder: 'Search speaker, country, topic (e.g. EUS-BD, LAMS, IPMN, Löhr)',
         searchAllDaysHint: 'Search results across all days (Day 1–2)',
         allTracks: 'All Sessions',
@@ -2690,7 +2717,7 @@
           ${MAP_CHIP_KEYS.map((k) => {
             const item = ROOM_LOCATIONS[k];
             const isAct = (k === normKey) || (normKey === 'Grand Hall (Grand 1–4)' && (k === 'Grand Hall 1' || k === 'Experience Zone'));
-            return `<button class="floor-room-btn ${isAct ? 'active' : ''}" onclick="${clickFn(k)}">📍 ${isKo ? item.chipKo : item.chipEn}</button>`;
+            return `<button class="floor-room-btn ${isAct ? 'active' : ''}" onclick="${clickFn(k)}">${isKo ? item.chipKo : item.chipEn}</button>`;
           }).join('')}
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:11px;background:#FFF1F2;border:1.5px solid #FECDD3;margin-bottom:8px;">
@@ -3153,12 +3180,13 @@
         return;
       }
 
-      // INFO / VENUE TAB (Minimal & Clean + Interactive Floor Map)
+      // INFO / VENUE TAB (Clean & Scannable)
+      const isKo = lang === 'ko';
       main.innerHTML = `
         <section class="venue-card">
           <div class="venue-body">
             <div class="section-heading">
-              <span>🗺 ${lang === 'ko' ? '강의장 배치도 (탭하여 위치 표시)' : 'Interactive Floor Plan'}</span>
+              <span>${isKo ? '강의장 배치도' : 'Floor Plan'}</span>
             </div>
             <div id="infoFloorMapContainer">
               ${buildFloorMapWidgetHTML(activeMapKey, 'info', '')}
@@ -3168,29 +3196,25 @@
 
         <section class="venue-card">
           <div class="venue-body">
-            <div class="venue-kicker">${t.venueKicker}</div>
-            <div class="venue-name">${t.venueName}</div>
-            <div class="venue-addr">${t.venueAddr}</div>
+            <div class="venue-name" style="margin-top:0;">${isKo ? '그랜드 워커힐 서울' : 'Grand Walkerhill Seoul'}</div>
+            <div class="venue-addr">${isKo ? '서울 광진구 워커힐로 177' : '177 Walkerhill-ro, Gwangjin-gu, Seoul'}</div>
             <div class="btn-grid">
+              <a class="action-btn action-outline" target="_blank" rel="noopener"
+                 href="https://map.naver.com/p/search/%EA%B7%B8%EB%9E%9C%EB%93%9C%20%EC%9B%8C%EC%BB%A4%ED%9E%90%20%EC%84%9C%EC%9A%B8">${t.openNaverMap}</a>
+              <a class="action-btn action-outline" target="_blank" rel="noopener"
+                 href="https://map.kakao.com/?q=%EA%B7%B8%EB%9E%9C%EB%93%9C%20%EC%9B%8C%EC%BB%A4%ED%9E%90%20%EC%84%9C%EC%9A%B8">${t.openKakaoMap}</a>
               <a class="action-btn action-primary" target="_blank" rel="noopener"
-                 href="https://maps.google.com/?q=Grand+Walkerhill+Seoul">🗺 ${t.openGoogleMap}</a>
-              <button class="action-btn action-soft" onclick="copyAddress()">📋 ${t.copyAddr}</button>
-              <a class="action-btn action-outline" target="_blank" rel="noopener"
-                 href="https://map.naver.com/p/search/%EA%B7%B8%EB%9E%9C%EB%93%9C%20%EC%9B%8C%EC%BB%A4%ED%9E%90%20%EC%84%9C%EC%9A%B8">🟢 ${t.openNaverMap}</a>
-              <a class="action-btn action-outline" target="_blank" rel="noopener"
-                 href="https://map.kakao.com/?q=%EA%B7%B8%EB%9E%9C%EB%93%9C%20%EC%9B%8C%EC%BB%A4%ED%9E%90%20%EC%84%9C%EC%9A%B8">🟡 ${t.openKakaoMap}</a>
+                 href="https://maps.google.com/?q=Grand+Walkerhill+Seoul">${t.openGoogleMap}</a>
+              <button class="action-btn action-soft" onclick="copyAddress()">${t.copyAddr}</button>
             </div>
-          </div>
-        </section>
-
-        <section class="venue-card">
-          <div class="venue-body">
-            <div class="section-heading"><span>🗓 ${t.datesTitle}</span></div>
-            <div class="hall-box">
-              <div class="hall-desc" style="margin-top:0;line-height:1.7;">
-                <div>• ${t.date1}</div>
-                <div>• ${t.date2}</div>
-                <div>• ${t.date3}</div>
+            <div class="info-kv-list" style="margin-top:12px;">
+              <div class="info-kv-row">
+                <span class="info-kv-key">${isKo ? '무료 셔틀 (15분)' : 'Free Shuttle (15m)'}</span>
+                <span class="info-kv-val">${isKo ? '광나루역 2번 · 강변역 1번' : 'Gwangnaru #2 · Gangbyeon #1'}</span>
+              </div>
+              <div class="info-kv-row">
+                <span class="info-kv-key">${isKo ? '인천공항 리무진' : 'ICN Limousine'}</span>
+                <span class="info-kv-val">${isKo ? '6705A 직행 (약 90분)' : '#6705A Direct (~90 min)'}</span>
               </div>
             </div>
           </div>
@@ -3198,33 +3222,39 @@
 
         <section class="venue-card">
           <div class="venue-body">
-            <div class="section-heading">
-              <span>🚌 ${t.shuttleTitle}</span>
-              <span class="joint-badge" style="background:#15988D;">${t.shuttleInterval}</span>
-            </div>
-            <div class="hall-desc" style="margin-top:0;line-height:1.7;">
-              <div>• <b>${t.shuttleL5}</b></div>
-              <div>• <b>${t.shuttleL2}</b></div>
-              <div>• ${t.shuttleAir}</div>
+            <div class="section-heading" style="margin-bottom:4px;"><span>${isKo ? '주요 일정' : 'Key Dates'}</span></div>
+            <div class="info-kv-list" style="margin-top:0;border-top:none;">
+              <div class="info-kv-row">
+                <span class="info-kv-key">${isKo ? '초록 마감' : 'Abstract Deadline'}</span>
+                <span class="info-kv-val">${isKo ? '2027. 2. 5 (금)' : 'Feb 5, 2027'}</span>
+              </div>
+              <div class="info-kv-row">
+                <span class="info-kv-key">${isKo ? '채택 통보' : 'Acceptance'}</span>
+                <span class="info-kv-val">${isKo ? '2027. 3. 4 (목)' : 'Mar 4, 2027'}</span>
+              </div>
+              <div class="info-kv-row">
+                <span class="info-kv-key">${isKo ? '사전 등록' : 'Pre-Registration'}</span>
+                <span class="info-kv-val">${isKo ? '2027. 3. 12 (금)' : 'Mar 12, 2027'}</span>
+              </div>
             </div>
           </div>
         </section>
 
         <section class="venue-card">
           <div class="venue-body">
-            <div class="section-heading"><span>🌐 ${t.officialTitle}</span></div>
+            <div class="section-heading" style="margin-bottom:6px;"><span>${isKo ? '사무국 · 홈페이지' : 'Secretariat'}</span></div>
             <div class="hall-desc" style="margin-top:0;margin-bottom:10px;">
-              Tel: +82-31-908-4383 · ipbm@conventionpm.com
+              <a href="tel:+82319084383" style="color:inherit;text-decoration:none;font-weight:700;">031-908-4383</a> · ipbm@conventionpm.com
             </div>
             <div class="btn-grid" style="margin-top:0;">
               <a class="action-btn action-primary" target="_blank" rel="noopener" href="https://www.ipbm.kr">${t.openWeb}</a>
-              <a class="action-btn action-soft" href="mailto:ipbm@conventionpm.com">✉ ${t.emailSec}</a>
+              <a class="action-btn action-soft" href="mailto:ipbm@conventionpm.com">${t.emailSec}</a>
             </div>
           </div>
         </section>
 
         <footer class="home-footer">
-          <div><b>${t.footerOrg}</b></div>
+          <div><b>${isKo ? '대한췌장담도학회 (KPBA)' : 'KPBA · IPBM 2027'}</b></div>
           <div><span class="version-badge">IPBM 2027 App ${APP_VERSION}</span></div>
         </footer>
       `;
