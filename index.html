@@ -537,14 +537,14 @@
       background-color: #FFFFFF;
       background-image: url('./assets/home_blossom_br.webp');
       background-repeat: no-repeat;
-      background-position: right bottom 52px;
+      background-position: right bottom 58px;
       background-size: 56% auto;
     }
     .app-shell.is-home .main-content {
       flex: 1;
       min-height: 0;
       overflow: hidden !important;
-      padding: 0 12px calc(58px + env(safe-area-inset-bottom)) !important;
+      padding: 0 12px calc(62px + env(safe-area-inset-bottom)) !important;
       display: flex;
       flex-direction: column;
     }
@@ -1101,7 +1101,7 @@
       line-height: 1.55;
     }
 
-    /* Bottom Navigation (4 Tabs) */
+    /* Bottom Navigation (4 Tabs — Astryx Bold Color-Stepped Bar) */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1109,49 +1109,54 @@
       transform: translateX(-50%);
       width: 100%;
       max-width: 520px;
-      background: #FFFFFF;
-      border-top: 1px solid var(--ipbm-border);
+      background: #182B59;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 7px 6px calc(8px + env(safe-area-inset-bottom));
+      gap: 0;
+      padding: 0;
+      box-shadow: 0 -2px 12px rgba(24, 43, 89, 0.14);
       z-index: 40;
     }
     .nav-btn {
       border: none;
-      background: transparent;
+      border-radius: 0;
+      min-height: calc(58px + env(safe-area-inset-bottom));
+      padding: 0 4px env(safe-area-inset-bottom);
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      gap: 3px;
-      color: #607D8B;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 2px 0;
-    }
-    .nav-pill {
-      padding: 3px 13px;
-      border-radius: 999px;
-      font-size: 15px;
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-    .nav-btn.active {
-      color: var(--ipbm-teal);
+      justify-content: center;
+      gap: 5px;
+      color: #FFFFFF;
+      font-size: clamp(14px, 4vw, 16px);
       font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: 0.9;
+      transition: opacity 0.12s ease, box-shadow 0.12s ease;
     }
-    .nav-btn.active .nav-pill {
-      background: var(--ipbm-teal-soft);
-      color: var(--ipbm-teal);
+    #nav-home { background: #19A69A; }
+    #nav-program { background: #158B94; }
+    #nav-my { background: #17688F; }
+    #nav-venue { background: #182B59; }
+    .nav-btn.active {
+      opacity: 1;
+      box-shadow: inset 0 4px 0 #FFD553;
+    }
+    .nav-btn:active {
+      opacity: 1;
+      filter: brightness(1.06);
     }
     .nav-count {
-      font-size: 10.5px;
-      font-weight: 800;
-      background: var(--ipbm-rose);
-      color: #FFFFFF;
-      padding: 1px 5.5px;
+      font-size: 11.5px;
+      font-weight: 900;
+      background: #FFD553;
+      color: #182B59;
+      padding: 1px 6px;
       border-radius: 999px;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Detail Bottom Sheet */
@@ -1431,19 +1436,16 @@
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
       <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
-        <span class="nav-pill">🏠</span>
         <span data-i18n="navHome">홈</span>
       </button>
       <button class="nav-btn" id="nav-program" onclick="switchTab('program')">
-        <span class="nav-pill">📅</span>
         <span data-i18n="navProgram">프로그램</span>
       </button>
       <button class="nav-btn" id="nav-my" onclick="switchTab('my')">
-        <span class="nav-pill">★ <span class="nav-count" id="savedCountBadge">0</span></span>
         <span data-i18n="navMy">내 스케줄</span>
+        <span class="nav-count" id="savedCountBadge">0</span>
       </button>
       <button class="nav-btn" id="nav-venue" onclick="switchTab('venue')">
-        <span class="nav-pill">ℹ️</span>
         <span data-i18n="navInfo">정보</span>
       </button>
     </nav>
@@ -1461,7 +1463,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v1.2.1';
+    const APP_VERSION = 'v1.2.2';
     const STORAGE_KEY_SAVED = 'ipbm2027_saved_sessions_v1';
     const STORAGE_KEY_LANG = 'ipbm2027_lang_v1';
 
@@ -1564,7 +1566,7 @@
       en: {
         navHome: 'Home',
         navProgram: 'Program',
-        navMy: 'My Schedule',
+        navMy: 'My Plan',
         navInfo: 'Info',
         tileProgram: 'Program',
         tileMy: 'My Schedule',
