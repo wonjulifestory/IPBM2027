@@ -1347,13 +1347,57 @@
       color: #FFFFFF;
       box-shadow: 0 3px 10px rgba(225, 29, 72, 0.25);
     }
+    .floor-map-viewport {
+      margin: 0 -14px;
+      width: calc(100% + 28px);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #FFFFFF;
+      border-top: 1px solid #DCE4EE;
+      border-bottom: 1px solid #DCE4EE;
+    }
+    .sheet .floor-map-viewport {
+      margin: 0 -18px;
+      width: calc(100% + 36px);
+    }
     .floor-map-stage {
       position: relative;
       width: 100%;
       background: #FFFFFF;
-      border: 1.5px solid #DCE4EE;
-      border-radius: 14px;
       overflow: hidden;
+      transition: width 0.18s ease;
+    }
+    .floor-map-viewport.is-zoomed {
+      max-height: 58vh;
+    }
+    .floor-map-viewport.is-zoomed .floor-map-stage {
+      width: 185%;
+    }
+    .map-zoom-btn {
+      border: 1px solid #E11D48;
+      background: #FFFFFF;
+      color: #BE123C;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .map-zoom-btn.active {
+      background: #E11D48;
+      color: #FFFFFF;
+    }
+    .venue-card.map-full {
+      margin: -14px -14px 12px;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+    }
+    .venue-card.map-full .venue-body {
+      padding: 12px 14px 0;
     }
     .floor-map-img {
       width: 100%;
@@ -1490,7 +1534,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v1.2.3';
+    const APP_VERSION = 'v1.2.4';
     const STORAGE_KEY_SAVED = 'ipbm2027_saved_sessions_v1';
     const STORAGE_KEY_LANG = 'ipbm2027_lang_v1';
 
@@ -2559,6 +2603,7 @@
 
     // --- Interactive Venue Floor Map Data (Grand Walkerhill Seoul: B2F Vista Hall, B1F Grand Hall, 1F Walker Hall) ---
     let activeMapKey = 'Room A';
+    let isMapZoomed = false;
 
     const FLOOR_MAPS = {
       B2F: {
@@ -2712,6 +2757,9 @@
         ? (k) => `openRoomMap('${k}', null, '${backSessionId || ''}')`
         : (k) => `selectInfoMapRoom('${k}')`;
 
+      const vpId = mode === 'sheet' ? 'sheetFloorMapVp' : 'infoFloorMapVp';
+      const zoomLabel = isMapZoomed ? (isKo ? '축소' : 'Fit') : (isKo ? '🔍 크게' : '🔍 Zoom');
+
       return `
         <div class="floor-chip-grid">
           ${MAP_CHIP_KEYS.map((k) => {
@@ -2721,26 +2769,56 @@
           }).join('')}
         </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:11px;background:#FFF1F2;border:1.5px solid #FECDD3;margin-bottom:8px;">
-          <div style="font-size:12.5px;font-weight:800;color:#BE123C;">📍 ${isKo ? loc.nameKo : loc.nameEn}</div>
-          <span style="font-size:11px;font-weight:800;color:#FFFFFF;background:#E11D48;padding:2px 8px;border-radius:999px;white-space:nowrap;">${isKo ? floorObj.floorKo.split(' ')[0] : loc.floor}</span>
+          <div style="font-size:12.5px;font-weight:800;color:#BE123C;min-width:0;">📍 ${isKo ? loc.nameKo : loc.nameEn}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            <span style="font-size:11px;font-weight:800;color:#FFFFFF;background:#E11D48;padding:2px 8px;border-radius:999px;white-space:nowrap;">${isKo ? floorObj.floorKo.split(' ')[0] : loc.floor}</span>
+            <button class="map-zoom-btn ${isMapZoomed ? 'active' : ''}" onclick="toggleMapZoom('${mode}', '${backSessionId || ''}')">${zoomLabel}</button>
+          </div>
         </div>
-        <div class="floor-map-stage">
-          <img src="${floorObj.img}" alt="${isKo ? floorObj.floorKo : floorObj.floorEn}" class="floor-map-img" />
-          ${floorObj.clickableZones.map((z) => `
-            <div class="map-hit-zone" style="left:${z.left}%;top:${z.top}%;width:${z.width}%;height:${z.height}%;" onclick="${clickFn(z.key)}" title="${z.key}"></div>
-          `).join('')}
-          ${loc.boxes.map((b) => `
-            <div class="map-highlight-box" style="left:${b.left}%;top:${b.top}%;width:${b.width}%;height:${b.height}%;"></div>
-          `).join('')}
-          <div class="map-pin-badge" style="left:${loc.pin.left}%;top:${loc.pin.top}%;">📍 ${isKo ? loc.chipKo : loc.chipEn}</div>
+        <div class="floor-map-viewport ${isMapZoomed ? 'is-zoomed' : ''}" id="${vpId}">
+          <div class="floor-map-stage">
+            <img src="${floorObj.img}" alt="${isKo ? floorObj.floorKo : floorObj.floorEn}" class="floor-map-img" />
+            ${floorObj.clickableZones.map((z) => `
+              <div class="map-hit-zone" style="left:${z.left}%;top:${z.top}%;width:${z.width}%;height:${z.height}%;" onclick="${clickFn(z.key)}" title="${z.key}"></div>
+            `).join('')}
+            ${loc.boxes.map((b) => `
+              <div class="map-highlight-box" style="left:${b.left}%;top:${b.top}%;width:${b.width}%;height:${b.height}%;"></div>
+            `).join('')}
+            <div class="map-pin-badge" style="left:${loc.pin.left}%;top:${loc.pin.top}%;">📍 ${isKo ? loc.chipKo : loc.chipEn}</div>
+          </div>
         </div>
       `;
+    }
+
+    function centerZoomedMap(vpId, roomKey) {
+      if (!isMapZoomed) return;
+      requestAnimationFrame(() => {
+        const vp = document.getElementById(vpId);
+        if (!vp) return;
+        const loc = ROOM_LOCATIONS[normalizeRoomKey(roomKey)] || ROOM_LOCATIONS['Room A'];
+        const targetX = (vp.scrollWidth * (loc.pin.left / 100)) - (vp.clientWidth / 2);
+        const targetY = (vp.scrollHeight * (loc.pin.top / 100)) - (vp.clientHeight / 2);
+        vp.scrollTo({ left: Math.max(0, targetX), top: Math.max(0, targetY), behavior: 'smooth' });
+      });
+    }
+
+    function toggleMapZoom(mode, backSessionId) {
+      isMapZoomed = !isMapZoomed;
+      if (mode === 'sheet') {
+        openRoomMap(activeMapKey, null, backSessionId);
+        centerZoomedMap('sheetFloorMapVp', activeMapKey);
+      } else {
+        selectInfoMapRoom(activeMapKey);
+      }
     }
 
     function selectInfoMapRoom(roomKey) {
       activeMapKey = normalizeRoomKey(roomKey);
       const box = document.getElementById('infoFloorMapContainer');
-      if (box) box.innerHTML = buildFloorMapWidgetHTML(activeMapKey, 'info', '');
+      if (box) {
+        box.innerHTML = buildFloorMapWidgetHTML(activeMapKey, 'info', '');
+        centerZoomedMap('infoFloorMapVp', activeMapKey);
+      }
     }
 
     function openRoomMap(roomKey, ev, backSessionId) {
@@ -3183,7 +3261,7 @@
       // INFO / VENUE TAB (Clean & Scannable)
       const isKo = lang === 'ko';
       main.innerHTML = `
-        <section class="venue-card">
+        <section class="venue-card map-full">
           <div class="venue-body">
             <div class="section-heading">
               <span>${isKo ? '강의장 배치도' : 'Floor Plan'}</span>

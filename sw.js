@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ipbm2027-v17';
+const CACHE_NAME = 'ipbm2027-v18';
 const ASSETS = [
   './',
   './index.html',
