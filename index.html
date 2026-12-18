@@ -571,9 +571,9 @@
       width: 100%;
       height: auto;
       aspect-ratio: 720 / 586;
-      max-height: 44dvh;
-      object-fit: contain;
-      object-position: top center;
+      max-height: 48dvh;
+      object-fit: cover;
+      object-position: center bottom;
       display: block;
     }
     .app-shell.is-home .home-menu-grid {
@@ -581,7 +581,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px !important;
-      margin-top: 32px;
+      margin-top: 20px;
     }
     .app-shell.is-home .home-tile {
       min-height: 98px;
@@ -1596,7 +1596,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = 'v1.2.5';
+    const APP_VERSION = 'v1.2.6';
     const STORAGE_KEY_SAVED = 'ipbm2027_saved_sessions_v1';
     const STORAGE_KEY_LANG = 'ipbm2027_lang_v1';
 
